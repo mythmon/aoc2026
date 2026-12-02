@@ -56,8 +56,8 @@ class Day2 < DaySolution
       next_color = ranked.fetch(state).find do |color|
         counts.fetch(color, 0).positive?
       end
-      rearranged << next_color
-      counts[next_color] -= 1
+      rearranged << next_color * counts[next_color]
+      counts[next_color] = 0
       state = next_color
     end
 
