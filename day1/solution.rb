@@ -1,4 +1,4 @@
-require "../runner"
+require_relative "../runner"
 
 class Day1 < DaySolution
   def part1(input)
