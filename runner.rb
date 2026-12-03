@@ -31,6 +31,10 @@ class DaySolution
       end
 
       puts parts.join(" ")
+
+      if @failures&.positive?
+        return
+      end
     end
 
     @answers ||= {}
@@ -59,6 +63,7 @@ class DaySolution
     elsif actual == expected
       parts << "✅"
     else
+      @failures = (@failures || 0) + 1
       parts << "❌, expected #{expected}, got #{actual}"
     end
     parts.push "(#{(time.real * 1e6).round(0)}µs)"
