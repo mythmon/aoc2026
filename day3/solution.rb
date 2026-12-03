@@ -6,18 +6,26 @@ class Day1 < DaySolution
     s.split("\n").map{|line| line.chars.map { |c| c == "#" } }
   end
 
+  def gen_squares(max_size, &block)
+    for size in 1..(max_size - 1)
+      corners = [[0, 0], [size, 0], [size, size], [0, size]]
+      block.call corners
+    end
+  end
+
   def part1(input)
     grid = parse(input)
 
     grid_size = grid.length
 
     count = 0
-    for y in 0..grid_size do
-      for x in 0..grid_size do
-        max_size = grid_size - [x, y].max
-        for s in 1..(max_size - 1) do
-          corners = [[x, y], [x + s, y], [x, y + s], [x + s, y + s]]
-          if corners.all? { |cx, cy| grid[cy][cx] }
+
+    gen_squares(grid_size) do |corners|
+      max_x = corners.map{|x, y| x}.max
+      max_y = corners.map{|x, y| y}.max
+      for y in 0..(grid_size - max_y - 1) do
+        for x in 0..(grid_size - max_x - 1) do
+          if corners.all? { |cx, cy| grid[cy + y][cx + x] }
             count += 1
           end
         end
@@ -27,29 +35,30 @@ class Day1 < DaySolution
     count
   end
 
+  def gen_rot_corners(grid_size, &block)
+    for s1 in 1..(grid_size - 1) do
+      for s2 in 0..(grid_size - 1) do
+        next if s1 + s2 >= grid_size
+        corners = [[s2, 0], [s1 + s2, s2], [s1, s2 + s1], [0, s1]]
+        throw "bad corners grid_size=#{grid_size}, s1=#{s1}, s2=#{s2}, #{JSON.generate(corners)}" unless corners.all? { |x, y| x >= 0 && x < grid_size && y >= 0 && y < grid_size }
+
+        block.call corners
+      end
+    end
+  end
+
   def part2(input)
     grid = parse(input)
-
     grid_size = grid.length
 
     count = 0
-    for y in 0..grid_size do
-      for x in 0..grid_size do
-        # this can definitely be better...
-        max_size = grid_size
-        for s1 in 1..max_size do
-          for s2 in 0..max_size do
-            corners = [[x, y], [x + s1, y + s2], [x + s1 - s2, y + s2 + s1], [x - s2, y + s1]]
-
-            if corners.all? do |cx, cy|
-              cx >= 0 &&
-                cx < grid_size &&
-                cy >= 0 &&
-                cy < grid_size &&
-                grid[cy][cx]
-            end
-              count += 1
-            end
+    gen_rot_corners(grid_size) do |corners|
+      max_x = corners.map{|x, y| x}.max
+      max_y = corners.map{|x, y| y}.max
+      for y in 0..(grid_size - max_y - 1) do
+        for x in 0..(grid_size - max_x - 1) do
+          if corners.all? { |cx, cy| grid[cy + y][cx + x] }
+            count += 1
           end
         end
       end
