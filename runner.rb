@@ -66,7 +66,7 @@ class DaySolution
       @failures = (@failures || 0) + 1
       parts << "❌, expected #{expected}, got #{actual}"
     end
-    parts.push "(#{(time.real * 1e6).round(0)}µs)"
+    parts.push "(#{(time.real * 1e3).round(1)}ms)"
     parts
   end
 end
