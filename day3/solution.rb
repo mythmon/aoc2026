@@ -1,7 +1,7 @@
 require_relative "../runner"
 require "json"
 
-class Day1 < DaySolution
+class Day3 < DaySolution
   def parse(s)
     s.split("\n").map{|line| line.chars.map { |c| c == "#" } }
   end
@@ -325,4 +325,4 @@ class Day1 < DaySolution
   )
 end
 
-Day1.call
+Day3.call
