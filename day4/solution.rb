@@ -5,43 +5,50 @@ class Day4 < DaySolution
     input.lines.map { |line| find_best_instrs(line.strip).length }.sum
   end
 
-  #def part2(input)
-  #  find_best_instrs(input.strip).length
-  #end
+  def part2(input)
+    barcode = input.gsub(/[^roygbv?]/, "")
+    find_best_instrs(barcode).length
+  end
 
   def all_colors
     "roygbv".chars
   end
 
   def find_best_instrs(barcode)
-    to_try = []
-
-    extend_to_try = ->(previous) {
-      next_char = barcode[previous.length]
-      if next_char == "?"
-        all_colors.each { |c| to_try << previous + c }
-      else
-        to_try << previous + next_char
-      end
-    }
-
-    extend_to_try.call("")
-
-    budget = 1000000
-    while !to_try.empty?
-      instrs = to_try.shift
-      mult = (1.0 * barcode.length / instrs.length).ceil
-      attempt = (instrs * mult)[0, barcode.length]
-      match = attempt.chars.zip(barcode.chars).all? { |a, b| a == b || b == "?" }
-      return instrs if match
-      extend_to_try.call(instrs)
-      throw "out of budget" if (budget -= 1) <= 0
+    for l in 1..barcode.length
+      instrs = find_best_instrs_len(barcode, l)
+      return instrs if instrs
     end
-
-    return barcode
+    throw "nothing found" 
   end
 
-  answers part1: 8139
+  def find_best_instrs_len(barcode, len)
+    buckets = (0..(len - 1)).map { nil }
+
+    barcode.chars.each_with_index do |barcode_char, i|
+      bucket_idx = i % len
+      if barcode_char == "?"
+        # if the bucket is nil, it stays nil
+        # if the bucket is non-nil, then barcode_char is compatible
+        next
+      else
+        if buckets[bucket_idx] == nil
+          # unclaimed
+          buckets[bucket_idx] = barcode_char
+        elsif buckets[bucket_idx] == barcode_char
+          # match
+          next
+        else
+          # mismatch, so this length won't work
+          return nil
+        end
+      end
+    end 
+
+    buckets.map { |b| b == nil ? all_colors.sample : b }.join
+  end
+
+  answers part1: 8139, part2: 1687
 
   sample(input: "rgbrgbrgbr", answer1: 3)
   sample(input: "?rv", answer1: 2 )
@@ -65,7 +72,7 @@ class Day4 < DaySolution
 
   sample(
     name: "sample 2",
-    #answer2: 16,
+    answer2: 16,
     input: <<~INPUT
       rro??
       ?g

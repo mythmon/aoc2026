@@ -1,9 +1,11 @@
 require "benchmark"
 
+$stdout.sync = true
+
 class DaySolution
-  def self.sample(input:, name: nil, answer1: nil, answer2: nil)
+  def self.sample(input:, name: nil, answer1: nil, answer2: nil, only: false)
     @samples ||= []
-    @samples << {name:, input:, answer1:, answer2:}
+    @samples << {name:, input:, answer1:, answer2:, only:}
   end
 
   def self.answers(part1: nil, part2: nil)
@@ -16,7 +18,14 @@ class DaySolution
   end
 
   def self.call
-    (@samples || []).each_with_index do |sample, i|
+    samples = @samples || []
+
+    has_only = @samples.any? { |s| s[:only] }
+    if has_only
+      samples = samples.filter { |s| s[:only] }
+    end
+
+    samples.each_with_index do |sample, i|
       name = sample[:name] || "Sample #{i + 1}"
       parts = ["#{name}:"]
 
@@ -37,7 +46,9 @@ class DaySolution
       end
     end
 
-    @answers ||= {}
+    return if has_only
+
+    answers = answers || {}
     if method_defined?(:part1)
       parts = ["Part 1:"]
       parts << run_trial(:part1, input, @answers[:part1])
