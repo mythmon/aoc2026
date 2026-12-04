@@ -1,15 +1,14 @@
 require_relative "../runner"
-require "json"
 
 class Day3 < DaySolution
-  def parse(s)
-    s.split("\n").map{|line| line.chars.map { |c| c == "#" } }
+  def parse(input)
+    input.split("\n").map { |line| line.chars.map { |c| c == "#" } }
   end
 
-  def gen_squares(max_size, &block)
-    for size in 1..(max_size - 1)
+  def each_square(max_size)
+    (1...max_size).each do |size|
       corners = [[0, 0], [size, 0], [size, size], [0, size]]
-      block.call corners
+      yield corners
     end
   end
 
@@ -20,14 +19,12 @@ class Day3 < DaySolution
 
     count = 0
 
-    gen_squares(grid_size) do |corners|
-      max_x = corners.map{|x, y| x}.max
-      max_y = corners.map{|x, y| y}.max
-      for y in 0..(grid_size - max_y - 1) do
-        for x in 0..(grid_size - max_x - 1) do
-          if corners.all? { |cx, cy| grid[cy + y][cx + x] }
-            count += 1
-          end
+    each_square(grid_size) do |corners|
+      max_x = corners.map { |x, _y| x }.max
+      max_y = corners.map { |_x, y| y }.max
+      (grid_size - max_y).times do |y|
+        (grid_size - max_x).times do |x|
+          count += 1 if corners.all? { |cx, cy| grid[cy + y][cx + x] }
         end
       end
     end
@@ -35,14 +32,17 @@ class Day3 < DaySolution
     count
   end
 
-  def gen_rot_corners(grid_size, &block)
-    for s1 in 1..(grid_size - 1) do
-      for s2 in 0..(grid_size - 1) do
+  def each_rotated_square(grid_size)
+    (1...grid_size).each do |s1|
+      (0...grid_size).each do |s2|
         next if s1 + s2 >= grid_size
         corners = [[s2, 0], [s1 + s2, s2], [s1, s2 + s1], [0, s1]]
-        throw "bad corners grid_size=#{grid_size}, s1=#{s1}, s2=#{s2}, #{JSON.generate(corners)}" unless corners.all? { |x, y| x >= 0 && x < grid_size && y >= 0 && y < grid_size }
+        valid = corners.all? do |x, y|
+          x.between?(0, grid_size - 1) && y.between?(0, grid_size - 1)
+        end
+        raise "bad corners grid_size=#{grid_size}, s1=#{s1}, s2=#{s2}, #{corners.inspect}" unless valid
 
-        block.call corners
+        yield corners
       end
     end
   end
@@ -52,14 +52,12 @@ class Day3 < DaySolution
     grid_size = grid.length
 
     count = 0
-    gen_rot_corners(grid_size) do |corners|
-      max_x = corners.map{|x, y| x}.max
-      max_y = corners.map{|x, y| y}.max
-      for y in 0..(grid_size - max_y - 1) do
-        for x in 0..(grid_size - max_x - 1) do
-          if corners.all? { |cx, cy| grid[cy + y][cx + x] }
-            count += 1
-          end
+    each_rotated_square(grid_size) do |corners|
+      max_x = corners.map { |x, y| x }.max
+      max_y = corners.map { |x, y| y }.max
+      (grid_size - max_y).times do |y|
+        (grid_size - max_x).times do |x|
+          count += 1 if corners.all? { |cx, cy| grid[cy + y][cx + x] }
         end
       end
     end

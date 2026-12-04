@@ -2,7 +2,7 @@ require_relative "../runner"
 
 class Day4 < DaySolution
   def part1(input)
-    input.lines.map { |line| find_best_instrs(line.strip).length }.sum
+    input.lines.sum { |line| find_best_instrs(line.strip).length }
   end
 
   def part2(input)
@@ -15,37 +15,34 @@ class Day4 < DaySolution
   end
 
   def find_best_instrs(barcode)
-    for l in 1..barcode.length
-      instrs = find_best_instrs_len(barcode, l)
+    (1..barcode.length).each do |length|
+      instrs = find_best_instrs_len(barcode, length)
       return instrs if instrs
     end
-    throw "nothing found" 
+    raise "nothing found" 
   end
 
   def find_best_instrs_len(barcode, len)
-    buckets = (0..(len - 1)).map { nil }
+    buckets = Array.new(len)
 
     barcode.chars.each_with_index do |barcode_char, i|
       bucket_idx = i % len
-      if barcode_char == "?"
-        # if the bucket is nil, it stays nil
-        # if the bucket is non-nil, then barcode_char is compatible
-        next
-      else
-        if buckets[bucket_idx] == nil
-          # unclaimed
-          buckets[bucket_idx] = barcode_char
-        elsif buckets[bucket_idx] == barcode_char
-          # match
-          next
-        else
-          # mismatch, so this length won't work
-          return nil
-        end
+
+      # if the bucket is nil, it stays nil
+      # if the bucket is non-nil, then barcode_char is compatible
+      next if barcode_char == "?"
+
+      if buckets[bucket_idx].nil?
+        # unclaimed
+        buckets[bucket_idx] = barcode_char
+      elsif buckets[bucket_idx] != barcode_char
+        # mismatch, so this length won't work
+        return nil
       end
+      # matching bucket needs no action
     end 
 
-    buckets.map { |b| b == nil ? all_colors.sample : b }.join
+    buckets.map { |b| b || all_colors.sample }.join
   end
 
   answers part1: 8139, part2: 1687
