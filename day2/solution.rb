@@ -1,19 +1,19 @@
-require_relative "../runner"
+require_relative '../runner'
 
 class Day2 < DaySolution
-  sample input: "obbvb", answer1: 16
-  sample input: "roygbv", answer1: 11
-  sample input: "vbgyor", answer1: 30
-  sample input: "vvvvvv", answer1: 35
-  sample input: "rybryb", answer2: 32
-  sample input: "vrvbvg", answer2: 33
-  sample input: "groovyyoyo", answer2: 55
-  sample input: "roygbvroygbvroygbv", answer2: 103
+  sample input: 'obbvb', answer1: 16
+  sample input: 'roygbv', answer1: 11
+  sample input: 'vbgyor', answer1: 30
+  sample input: 'vvvvvv', answer1: 35
+  sample input: 'rybryb', answer2: 32
+  sample input: 'vrvbvg', answer2: 33
+  sample input: 'groovyyoyo', answer2: 55
+  sample input: 'roygbvroygbvroygbv', answer2: 103
 
   answers part1: 3315, part2: 5407
 
   def calc_map
-    order = "roygbv"
+    order = 'roygbv'
     map = {}
     order.chars.each_with_index do |from, from_index|
       order.chars.each_with_index do |to, to_index|
@@ -29,7 +29,7 @@ class Day2 < DaySolution
 
   def part1(input)
     map = calc_map
-    state = "r"
+    state = 'r'
 
     input.strip.each_char.sum do |color|
       dist = map.fetch([state, color])
@@ -41,7 +41,7 @@ class Day2 < DaySolution
   def part2(input)
     map = calc_map
     ranked = {}
-    order = "roygbv"
+    order = 'roygbv'
     order.chars.each do |from|
       ranked[from] = order.chars
         .map { |to| [to, map.fetch([from, to])] }
@@ -49,7 +49,7 @@ class Day2 < DaySolution
         .map(&:first)
     end
     counts = input.strip.chars.tally
-    state = "r"
+    state = 'r'
 
     rearranged = []
     while counts.any? { |_color, count| count.positive? }

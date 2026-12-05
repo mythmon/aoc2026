@@ -1,0 +1,32 @@
+AllCops:
+  TargetRubyVersion: 3.4
+Layout/EndAlignment:
+  EnforcedStyleAlignWith: start_of_line
+Metrics/MethodLength:
+  Enabled: false
+Metrics/AbcSize:
+  Enabled: false
+Style/GuardClause:
+  AllowConsecutiveConditionals: true
+Metrics/PerceivedComplexity:
+  Enabled: false
+Metrics/CyclomaticComplexity:
+  Enabled: false
+Style/TrailingCommaInArrayLiteral:
+  EnforcedStyleForMultiline: diff_comma
+Style/TrailingCommaInArguments:
+  Enabled: false
+Layout/SpaceAroundOperators:
+  EnforcedStyleForExponentOperator: space
+Layout/CaseIndentation:
+  EnforcedStyle: end
+Style/PerlBackrefs:
+  Enabled: false
+Style/Documentation:
+  Enabled: false
+Metrics/ClassLength:
+  Enabled: false
+Layout/MultilineMethodCallIndentation:
+  EnforcedStyle: indented
+Style/FrozenStringLiteralComment:
+  Enabled: false

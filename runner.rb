@@ -1,20 +1,20 @@
-require "benchmark"
+require 'benchmark'
 
 $stdout.sync = true
 
 class DaySolution
   def self.sample(input:, name: nil, answer1: nil, answer2: nil, only: false)
     @samples ||= []
-    @samples << {name:, input:, answer1:, answer2:, only:}
+    @samples << { name:, input:, answer1:, answer2:, only: }
   end
 
   def self.answers(part1: nil, part2: nil)
-    @answers = {part1:, part2:}
+    @answers = { part1:, part2: }
   end
 
   def self.input
     entry_point_dir = File.dirname(File.expand_path($PROGRAM_NAME))
-    @input ||= File.read(File.join(entry_point_dir, "input"))
+    @input ||= File.read(File.join(entry_point_dir, 'input'))
   end
 
   def self.call
@@ -24,7 +24,7 @@ class DaySolution
       instance = new
       begin
         instance.instance_exec(&tc[:block])
-      rescue => e
+      rescue StandardError => e
         puts "Error in #{tc[:name]}:"
         any_fails = true
         raise e
@@ -34,43 +34,40 @@ class DaySolution
 
     samples = @samples || []
     has_only = @samples.any? { |s| s[:only] }
-    if has_only
-      samples = samples.filter { |s| s[:only] }
-    end
+    samples = samples.filter { |s| s[:only] } if has_only
 
     samples.each_with_index do |sample, i|
       name = sample[:name] || "Sample #{i + 1}"
       parts = ["#{name}:"]
 
-      if !sample[:answer1].nil?
-        parts << "p1"
+      unless sample[:answer1].nil?
+        parts << 'p1'
         parts << run_trial(:part1, sample[:input], sample[:answer1])
       end
 
-      if !sample[:answer2].nil?
-        parts << "p2"
+      unless sample[:answer2].nil?
+        parts << 'p2'
         parts << run_trial(:part2, sample[:input], sample[:answer2])
       end
 
-      puts parts.join(" ")
+      puts parts.join(' ')
 
-      if @failures&.positive?
-        return
-      end
+      break if @failures&.positive?
     end
 
+    return if @failures&.positive?
     return if has_only
 
     answers = @answers || {}
     if method_defined?(:part1)
-      parts = ["Part 1:"]
+      parts = ['Part 1:']
       parts << run_trial(:part1, input, answers[:part1])
-      puts parts.join(" ")
+      puts parts.join(' ')
     end
     if method_defined?(:part2)
-      parts = ["Part 2:"]
+      parts = ['Part 2:']
       parts << run_trial(:part2, input, answers[:part2])
-      puts parts.join(" ")
+      puts parts.join(' ')
     end
   end
 
@@ -85,12 +82,12 @@ class DaySolution
     if expected.nil?
       parts << "❔ got #{actual}"
     elsif actual == expected
-      parts << "✅"
+      parts << '✅'
     elsif expected.is_a?(Proc)
-      if expected.call(actual)
-        parts << "❔ got #{actual}, maybe"
+      parts << if expected.call(actual)
+        "❔ got #{actual}, maybe"
       else
-        parts << "❌ expected <proc>, got #{actual}"
+        "❌ expected <proc>, got #{actual}"
       end
     else
       @failures = (@failures || 0) + 1
@@ -102,12 +99,12 @@ class DaySolution
 
   def self.test_case(name, &block)
     @test_cases ||= []
-    @test_cases << {name:, block:}
+    @test_cases << { name:, block: }
   end
 
   def assert_eq(actual, expected)
     return if expected == actual
+
     raise "AssertionError: expected #{expected.inspect}, got #{actual.inspect}"
   end
 end
-

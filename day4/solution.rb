@@ -1,4 +1,4 @@
-require_relative "../runner"
+require_relative '../runner'
 
 class Day4 < DaySolution
   def part1(input)
@@ -6,12 +6,12 @@ class Day4 < DaySolution
   end
 
   def part2(input)
-    barcode = input.gsub(/[^roygbv?]/, "")
+    barcode = input.gsub(/[^roygbv?]/, '')
     find_best_instrs(barcode).length
   end
 
   def all_colors
-    "roygbv".chars
+    'roygbv'.chars
   end
 
   def find_best_instrs(barcode)
@@ -19,7 +19,7 @@ class Day4 < DaySolution
       instrs = find_best_instrs_len(barcode, length)
       return instrs if instrs
     end
-    raise "nothing found" 
+    raise 'nothing found'
   end
 
   def find_best_instrs_len(barcode, len)
@@ -30,7 +30,7 @@ class Day4 < DaySolution
 
       # if the bucket is nil, it stays nil
       # if the bucket is non-nil, then barcode_char is compatible
-      next if barcode_char == "?"
+      next if barcode_char == '?'
 
       if buckets[bucket_idx].nil?
         # unclaimed
@@ -40,22 +40,22 @@ class Day4 < DaySolution
         return nil
       end
       # matching bucket needs no action
-    end 
+    end
 
     buckets.map { |b| b || all_colors.sample }.join
   end
 
   answers part1: 8139, part2: 1687
 
-  sample(input: "rgbrgbrgbr", answer1: 3)
-  sample(input: "?rv", answer1: 2 )
-  sample(input: "o??v???y", answer1: 5)
-  sample(input: "??bg?v??", answer1: 4)
-  sample(input: "??b?????", answer1: 1)
-  sample(input: "???", answer1: 1)
+  sample(input: 'rgbrgbrgbr', answer1: 3)
+  sample(input: '?rv', answer1: 2)
+  sample(input: 'o??v???y', answer1: 5)
+  sample(input: '??bg?v??', answer1: 4)
+  sample(input: '??b?????', answer1: 1)
+  sample(input: '???', answer1: 1)
 
   sample(
-    name: "full1",
+    name: 'full1',
     answer1: 16,
     input: <<~INPUT
       rgbrgbrgbr
@@ -68,7 +68,7 @@ class Day4 < DaySolution
   )
 
   sample(
-    name: "sample 2",
+    name: 'sample 2',
     answer2: 16,
     input: <<~INPUT
       rro??
@@ -90,4 +90,3 @@ class Day4 < DaySolution
 end
 
 Day4.call
-

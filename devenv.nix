@@ -1,4 +1,4 @@
 {pkgs, ...}: {
   languages.ruby.enable = true;
-  packages = with pkgs; [];
+  packages = with pkgs; [rubocop];
 }

@@ -1,8 +1,8 @@
-require_relative "../runner"
+require_relative '../runner'
 
 class Day3 < DaySolution
   def parse(input)
-    input.split("\n").map { |line| line.chars.map { |c| c == "#" } }
+    input.split("\n").map { |line| line.chars.map { |c| c == '#' } }
   end
 
   def each_square(max_size)
@@ -14,9 +14,7 @@ class Day3 < DaySolution
 
   def part1(input)
     grid = parse(input)
-
     grid_size = grid.length
-
     count = 0
 
     each_square(grid_size) do |corners|
@@ -36,6 +34,7 @@ class Day3 < DaySolution
     (1...grid_size).each do |s1|
       (0...grid_size).each do |s2|
         next if s1 + s2 >= grid_size
+
         corners = [[s2, 0], [s1 + s2, s2], [s1, s2 + s1], [0, s1]]
         valid = corners.all? do |x, y|
           x.between?(0, grid_size - 1) && y.between?(0, grid_size - 1)
@@ -53,8 +52,8 @@ class Day3 < DaySolution
 
     count = 0
     each_rotated_square(grid_size) do |corners|
-      max_x = corners.map { |x, y| x }.max
-      max_y = corners.map { |x, y| y }.max
+      max_x = corners.map { |x, _y| x }.max
+      max_y = corners.map { |_x, y| y }.max
       (grid_size - max_y).times do |y|
         (grid_size - max_x).times do |x|
           count += 1 if corners.all? { |cx, cy| grid[cy + y][cx + x] }
@@ -177,7 +176,7 @@ class Day3 < DaySolution
   )
 
   sample(
-    name: "p2.1",
+    name: 'p2.1',
     answer2: 1,
     input: <<~GRID
       #...#
@@ -189,7 +188,7 @@ class Day3 < DaySolution
   )
 
   sample(
-    name: "p2.2",
+    name: 'p2.2',
     answer2: 1,
     input: <<~GRID
       .#...
@@ -201,7 +200,7 @@ class Day3 < DaySolution
   )
 
   sample(
-    name: "p2.3",
+    name: 'p2.3',
     answer2: 1,
     input: <<~GRID
       ..#..
@@ -213,7 +212,7 @@ class Day3 < DaySolution
   )
 
   sample(
-    name: "p2.4",
+    name: 'p2.4',
     answer2: 1,
     input: <<~GRID
       ....#..
@@ -227,7 +226,7 @@ class Day3 < DaySolution
   )
 
   sample(
-    name: "p2.5",
+    name: 'p2.5',
     answer2: 6,
     input: <<~GRID
       #..#..#
@@ -241,7 +240,7 @@ class Day3 < DaySolution
   )
 
   sample(
-    name: "p2.6",
+    name: 'p2.6',
     answer2: 6,
     input: <<~GRID
       ..#....
@@ -255,7 +254,7 @@ class Day3 < DaySolution
   )
 
   sample(
-    name: "p2.7",
+    name: 'p2.7',
     answer2: 5,
     input: <<~GRID
       #.###
@@ -267,7 +266,7 @@ class Day3 < DaySolution
   )
 
   sample(
-    name: "full 2x2",
+    name: 'full 2x2',
     answer2: 1,
     input: <<~GRID
       ##
@@ -276,7 +275,7 @@ class Day3 < DaySolution
   )
 
   sample(
-    name: "full 3x3",
+    name: 'full 3x3',
     answer2: 6,
     input: <<~GRID
       ###
@@ -286,7 +285,7 @@ class Day3 < DaySolution
   )
 
   sample(
-    name: "full 4x4",
+    name: 'full 4x4',
     answer2: 20,
     input: <<~GRID
       ####
@@ -297,7 +296,7 @@ class Day3 < DaySolution
   )
 
   sample(
-    name: "full 5x5",
+    name: 'full 5x5',
     answer2: 50,
     input: <<~GRID
       #####
@@ -309,7 +308,7 @@ class Day3 < DaySolution
   )
 
   sample(
-    name: "full 7x7",
+    name: 'full 7x7',
     answer2: 196,
     input: <<~GRID
       #######
