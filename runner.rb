@@ -18,8 +18,21 @@ class DaySolution
   end
 
   def self.call
-    samples = @samples || []
+    any_fails = false
+    test_cases = @test_cases || []
+    test_cases.each do |tc|
+      instance = new
+      begin
+        instance.instance_exec(&tc[:block])
+      rescue => e
+        puts "Error in #{tc[:name]}:"
+        any_fails = true
+        raise e
+      end
+    end
+    return if any_fails
 
+    samples = @samples || []
     has_only = @samples.any? { |s| s[:only] }
     if has_only
       samples = samples.filter { |s| s[:only] }
@@ -48,15 +61,15 @@ class DaySolution
 
     return if has_only
 
-    answers = answers || {}
+    answers = @answers || {}
     if method_defined?(:part1)
       parts = ["Part 1:"]
-      parts << run_trial(:part1, input, @answers[:part1])
+      parts << run_trial(:part1, input, answers[:part1])
       puts parts.join(" ")
     end
     if method_defined?(:part2)
       parts = ["Part 2:"]
-      parts << run_trial(:part2, input, @answers[:part2])
+      parts << run_trial(:part2, input, answers[:part2])
       puts parts.join(" ")
     end
   end
@@ -70,15 +83,31 @@ class DaySolution
 
     parts = []
     if expected.nil?
-      parts << "❔: got #{actual}"
+      parts << "❔ got #{actual}"
     elsif actual == expected
       parts << "✅"
+    elsif expected.is_a?(Proc)
+      if expected.call(actual)
+        parts << "❔ got #{actual}, maybe"
+      else
+        parts << "❌ expected <proc>, got #{actual}"
+      end
     else
       @failures = (@failures || 0) + 1
-      parts << "❌, expected #{expected}, got #{actual}"
+      parts << "❌ expected #{expected}, got #{actual}"
     end
     parts.push "(#{(time.real * 1e3).round(1)}ms)"
     parts
+  end
+
+  def self.test_case(name, &block)
+    @test_cases ||= []
+    @test_cases << {name:, block:}
+  end
+
+  def assert_eq(actual, expected)
+    return if expected == actual
+    raise "AssertionError: expected #{expected.inspect}, got #{actual.inspect}"
   end
 end
 
