@@ -1,5 +1,6 @@
 class Vec2
   attr_accessor :x, :y
+  private_class_method :new
 
   def initialize(x, y)
     @x = x
@@ -54,5 +55,22 @@ class Vec2
     else
       raise "Unknown flip #{direction}"
     end
+  end
+
+  def length
+    Math.sqrt(@x ** 2.0 + @y ** 2.0)
+  end
+
+  def *(scalar)
+    Vec2[@x * scalar, @y * scalar]
+  end
+
+  def /(scalar)
+    Vec2[@x / scalar, @y / scalar]
+  end
+
+  def normalize
+    d = self.length
+    Vec2[@x / d, @y / d]
   end
 end
