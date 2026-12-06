@@ -1,4 +1,5 @@
 require_relative '../runner'
+require_relative '../lib/vec'
 require 'json'
 
 class Day6 < DaySolution
@@ -32,7 +33,7 @@ class Day6 < DaySolution
   end
 
   def part2(input, *extra)
-    coords = extra[0] || [[47, 30], [29, 59], [56, 35]]
+    coords = extra[0] || [Vec2[47, 30], Vec2[29, 59], Vec2[56, 35]]
     target_id = extra[1] || 2026
 
     connections = parse(input)
@@ -49,15 +50,15 @@ class Day6 < DaySolution
     first_corner = graph.entries
       .map { |src, dsts| { src:, dsts: } }
       .find { |c| c[:dsts].length == 2 && c[:src] != target_id }
-    node_positions[first_corner[:src]] = { x: 0, y: 0 }
+    node_positions[first_corner[:src]] = Vec2[0, 0]
     seen << first_corner[:src]
 
     # arbitrarily assign its neighbors 1,0 and 0,1
     assert_eq first_corner[:dsts].length, 2
     # a-frontier <- assign the corner's neighbors
     first_neighbors = first_corner[:dsts].to_a
-    node_positions[first_neighbors[0]] = { x: 0, y: 1 }
-    node_positions[first_neighbors[1]] = { x: 1, y: 0 }
+    node_positions[first_neighbors[0]] = Vec2[0, 1]
+    node_positions[first_neighbors[1]] = Vec2[1, 0]
 
     a_frontier = first_corner[:dsts]
     loop do
@@ -81,10 +82,10 @@ class Day6 < DaySolution
           #   the y of the node with the smaller x
           node_a = node_positions[a_frontier_neighbors[0]]
           node_b = node_positions[a_frontier_neighbors[1]]
-          node_positions[idx] = if node_a[:y] < node_b[:y]
-            { x: node_a[:x], y: node_b[:y] }
+          node_positions[idx] = if node_a.y < node_b.y
+            Vec2[node_a.x, node_b.y]
           else
-            { x: node_b[:x], y: node_a[:y] }
+            Vec2[node_b.x, node_a.y]
           end
         elsif a_frontier_neighbors.length == 1
           # else it is at the edge
@@ -92,11 +93,7 @@ class Day6 < DaySolution
           #     x: 0 if the parent's x is 0, otherwise parent.x + 1
           #     y: 0 if the parent's y is 0, otherwise parent.y + 1
           node_a = node_positions[a_frontier_neighbors[0]]
-          node_positions[idx] = if node_a[:x].zero?
-            { x: 0, y: node_a[:y] + 1 }
-          else
-            { x: node_a[:x] + 1, y: 0 }
-          end
+          node_positions[idx] = node_a + (node_a.x.zero? ? Vec2[0, 1] : Vec2[1, 0])
         else
           raise "Found a node off the frontier? id=#{idx}"
         end
@@ -110,30 +107,36 @@ class Day6 < DaySolution
 
     ops = %i[nop rot rot rot flip rot rot rot]
 
-    offset = ops.each do |op|
+    offset = nil
+    ops.each do |op|
       case op
       when :rot
-        node_positions.transform_values! { |pos| { x: pos[:y], y: -pos[:x] } }
+        node_positions.transform_values! { |pos| pos.rotate(:cw) }
       when :flip
-        node_positions.transform_values! { |pos| { x: -pos[:x], y: pos[:y] } }
+        node_positions.transform_values! { |pos| pos.flip(:x) }
       end
 
       a1, a2, a3 = [1, 2, 3].map { |id| node_positions[id] }
-      e1, e2, e3 = coords.map { |x, y| { x:, y: } }
-      offset = { x: a1[:x] - e1[:x], y: a1[:y] - e1[:y] }
+      e1, e2, e3 = coords
+      vec1 = a1 - e1
 
       # offset everything so a1 and e1 line up
-      a1 = { x: a1[:x] - offset[:x], y: a1[:y] - offset[:y] }
-      a2 = { x: a2[:x] - offset[:x], y: a2[:y] - offset[:y] }
-      a3 = { x: a3[:x] - offset[:x], y: a3[:y] - offset[:y] }
+      a1 -= vec1
+      a2 -= vec1
+      a3 -= vec1
 
       # check if it matches
-      assert_eq a1, e1 # because that's what the vec offset did
-      break offset if a2 == e2 && a3 == e3
+      assert_eq a1, e1 # because that's what the vec1 offset did
+      if a2 == e2 && a3 == e3
+        offset = vec1
+        break
+      end
     end
 
+    raise "no match found" if offset.nil?
+
     target = node_positions[target_id]
-    "#{target[:x] - offset[:x]},#{target[:y] - offset[:y]}"
+    "#{target.x - offset.x},#{target.y - offset.y}"
   end
 
   answers part1: 1252, part2: '42,40'
@@ -141,7 +144,7 @@ class Day6 < DaySolution
   sample(
     answer1: 6,
     answer2: '12,22',
-    part2_extra_args: [[[11, 20], [10, 22], [12, 20]], 7],
+    part2_extra_args: [[Vec2[11, 20], Vec2[10, 22], Vec2[12, 20]], 7],
     input: <<~INPUT
       7-8
       6-9,8
