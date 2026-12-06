@@ -30,3 +30,7 @@ Layout/MultilineMethodCallIndentation:
   EnforcedStyle: indented
 Style/FrozenStringLiteralComment:
   Enabled: false
+Metrics/ParameterLists:
+  Enabled: false
+Metrics/BlockLength:
+  Enabled: false

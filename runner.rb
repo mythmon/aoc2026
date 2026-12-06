@@ -3,9 +3,17 @@ require 'benchmark'
 $stdout.sync = true
 
 class DaySolution
-  def self.sample(input:, name: nil, answer1: nil, answer2: nil, only: false)
+  def self.sample(
+    input:,
+    name: nil,
+    answer1: nil,
+    answer2: nil,
+    only: false,
+    part1_extra_args: {},
+    part2_extra_args: {}
+  )
     @samples ||= []
-    @samples << { name:, input:, answer1:, answer2:, only: }
+    @samples << { name:, input:, answer1:, answer2:, only:, part1_extra_args:, part2_extra_args: }
   end
 
   def self.answers(part1: nil, part2: nil)
@@ -14,7 +22,11 @@ class DaySolution
 
   def self.input
     entry_point_dir = File.dirname(File.expand_path($PROGRAM_NAME))
-    @input ||= File.read(File.join(entry_point_dir, 'input'))
+    @input ||= begin
+      File.read(File.join(entry_point_dir, 'input'))
+    rescue Errno::ENOENT
+      File.read(File.join(entry_point_dir, 'input.txt'))
+    end
   end
 
   def self.call
@@ -42,12 +54,12 @@ class DaySolution
 
       unless sample[:answer1].nil?
         parts << 'p1'
-        parts << run_trial(:part1, sample[:input], sample[:answer1])
+        parts << run_trial(:part1, sample[:input], sample[:answer1], sample[:part1_extra_args])
       end
 
       unless sample[:answer2].nil?
         parts << 'p2'
-        parts << run_trial(:part2, sample[:input], sample[:answer2])
+        parts << run_trial(:part2, sample[:input], sample[:answer2], sample[:part2_extra_args])
       end
 
       puts parts.join(' ')
@@ -61,21 +73,21 @@ class DaySolution
     answers = @answers || {}
     if method_defined?(:part1)
       parts = ['Part 1:']
-      parts << run_trial(:part1, input, answers[:part1])
+      parts << run_trial(:part1, input, answers[:part1], [])
       puts parts.join(' ')
     end
     if method_defined?(:part2)
       parts = ['Part 2:']
-      parts << run_trial(:part2, input, answers[:part2])
+      parts << run_trial(:part2, input, answers[:part2], [])
       puts parts.join(' ')
     end
   end
 
-  def self.run_trial(solver_key, input, expected)
+  def self.run_trial(solver_key, input, expected, extra_args)
     actual = nil
     time = Benchmark.measure do
       instance = new
-      actual = instance.public_send(solver_key, input)
+      actual = instance.public_send(solver_key, input, *extra_args)
     end
 
     parts = []
