@@ -20,6 +20,7 @@ class Vec2
   end
 
   def ==(other)
+    return false if !other.is_a?(Vec2)
     @x == other.x && @y == other.y
   end
 
