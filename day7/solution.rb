@@ -61,7 +61,29 @@ class Day7 < DaySolution
   class Solver
     def initialize(instructions)
       @instructions = {}
-      instructions.each { |instr| @instructions[instr.name] = instr }
+
+      located_names = Set[]
+      mentioned_names = {}
+      instructions.each do |instr| 
+        @instructions[instr.name] = instr 
+        located_names << instr.name
+        [instr.loc1, instr.loc2].compact.each do |mention| 
+          li = (mentioned_names[mention] ||= [])
+          li << instr
+        end 
+      end
+
+      mentioned_names.each_pair do |mention, mentioned_by|
+        next if located_names.include?(mention)
+        mentioned_by.each do |potential|
+          if located_names.include?(potential.name) && potential.type == :relative
+            instructions << Instruction.new(name: mention, type: :relative, vec: potential.vec.flip)
+          end
+        end
+      end
+
+      p ["NTMNJP", mentioned_names["NTMNJP"]]
+
       @locations = {}
       @pending = Set[]
     end
@@ -71,7 +93,9 @@ class Day7 < DaySolution
 
     def get_location(name)
       return @locations[name] if @locations.include?(name)
-      return nil if @pending.include?(name)
+      if @pending.include?(name)
+        raise "found a loop: get_location(#{name.inspect}) with pending #{@pending.inspect}"
+      end
       @pending.add(name)
 
       instruction = @instructions[name]
@@ -101,44 +125,25 @@ class Day7 < DaySolution
 
   def part1(input)
     instructions = parse(input)
-    solver = Solver.new(instructions)
+    solver = EagerSolver.new
+    instructions.each { |instr| solver.add_instruction(instr) }
+    solver.think_loop
     coords = solver.get_location("SHOVEL")
+    raise "shovel not found" if !coords
     "#{coords.x},#{coords.y}"
   end
 
   def part2(input)
     instructions = parse(input)
-    solver = Solver.new(instructions)
+    solver = EagerSolver.new
+
+    instructions.each { |instr| solver.add_instruction(instr) }
+    solver.think_loop
 
     grid = Hash.new(false)
 
-    next_instructions = instructions
-    not_found = Set[]
-    found_count = 0
-    found_inverted_count = 0
-    found_names = Set[]
-    while !next_instructions.empty?
-      ins = next_instructions
-      next_instructions = []
-      instructions.each do |instr|
-        next if found_names.add?(instr.name).nil?
-        begin
-          debugger if instr.name == "DSFDNF"
-          coords = solver.get_location(instr.name)
-          if coords
-            grid[coords] = true
-            found_count += 1
-            found_inverted_count += 1 if instr.inverted
-          else
-            not_found << instr
-          end
-        rescue Solver::NoInstructionError => e
-          debugger if instr.type == :direct
-
-          inv = instr.invert
-          next_instructions << inv if inv
-        end
-      end
+    solver.locations.each_value do |coords|
+      grid[coords] = true
     end
 
     found = nil
@@ -150,9 +155,6 @@ class Day7 < DaySolution
     end
 
     if !found
-      puts "found: #{found_count}"
-      puts "  found inverted: #{found_inverted_count}"
-      puts "not found: #{not_found.length}"
       save_image(grid)
       raise "not found :("
     end
@@ -164,10 +166,22 @@ class Day7 < DaySolution
     puts "drawing image..."
     x_min, x_max = grid.keys.map(&:x).minmax
     y_min, y_max = grid.keys.map(&:y).minmax
+    margin = 20
 
-    png = ChunkyPNG::Image.new(x_max - x_min + 1, y_max - y_min + 1, ChunkyPNG::Color::WHITE)
+    width = (x_max - x_min) + margin * 2
+    height = (y_max - y_min) + margin * 2
+    offset_x = x_min - margin
+    offset_y = y_min - margin
+
+    p ({x_min:, x_max:, y_min:, y_max:, width:, height:, offset_x:, offset_y:})
+
+    png = ChunkyPNG::Image.new(width, height, ChunkyPNG::Color::WHITE)
     grid.keys.each do |loc|
-      png[loc.x - x_min, loc.y - y_min] = ChunkyPNG::Color::BLACK
+      (-5..5).each do |dx|
+        (-5..5).each do |dy|
+          png[loc.x - offset_x + dx, loc.y - offset_y + dy - 5] = ChunkyPNG::Color::BLACK
+        end
+      end
     end
     png.save('day6-part2.png', :interlace => true)
     puts "done saving image"
@@ -188,6 +202,94 @@ class Day7 < DaySolution
       D is between E and B
     INSTR
   )
+end
+
+class EagerSolver
+  attr_reader :locations
+
+  def initialize
+    @locations = {}
+    @pending_instructions = []
+  end
+
+  def get_location(name)
+    @locations[name]
+  end
+
+  def add_instruction(instr)
+    if !try_resolve(instr)
+      @pending_instructions << instr
+      if (inverted = instr.invert)
+        @pending_instructions << inverted
+      end
+    end
+  end
+
+  def try_resolve(instr)
+    case instr.type
+    when :direct
+      @locations[instr.name] = instr.coords
+      true
+    when :relative
+      loc_a = @locations[instr.name]
+      loc_b = @locations[instr.loc1]
+      if !loc_a && loc_b
+        @locations[instr.name] = loc_b + instr.vec
+        true
+      elsif !loc_b && loc_a
+        false
+      else
+        false
+      end
+    when :between
+      center = @locations[instr.name]
+      left = @locations[instr.loc1]
+      right = @locations[instr.loc2]
+
+      if !center && left && right
+        @locations[instr.name] = Point2.midpoint(left, right)
+        true
+      elsif center && !left && right
+        vec = right - center
+        @locations[instr.loc2] = center - vec
+      elsif center && left && !right
+        vec = left - center
+        @locations[instr.loc1] = center - vec
+      end
+    else
+      raise "idk how to handle #{instr.type.inspect}"
+    end
+  end
+
+  def think_loop
+    puts "thinking about #{@pending_instructions.length} pending instructions"
+    budget = 100
+    loop do
+      progress = think()
+      puts "  resolved #{progress}, #{@pending_instructions.length} still left"
+      if progress == 0
+        counts = @pending_instructions.map(&:type).tally
+        puts "    #{counts}"
+      end
+      break if progress == 0
+      break if (budget -= 1) <= 0
+    end
+  end
+
+  def think
+    progress = 0
+    old_pending = @pending_instructions
+    @pending_instructions = []
+    old_pending.each do |instr|
+
+      if get_location(instr.name) || try_resolve(instr)
+        progress += 1
+      else
+        @pending_instructions << instr
+      end 
+    end 
+    progress
+  end
 end
 
 Day7.call

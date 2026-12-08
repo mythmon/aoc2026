@@ -45,7 +45,7 @@ class Vec2
     end
   end
 
-  def flip(direction)
+  def flip(direction = :both)
     case direction
     when :x
       Vec2[-@x, @y]
