@@ -146,27 +146,27 @@ class Day5 < DaySolution
   answers part1: 21_505, part2: 39_105_514
 
   test_case 'basic parsing' do
-    assert_eq parse('[9]'), [{ type: :basic, value: 9 }]
-    assert_eq parse('[1->2]'), [{ type: :replace, from: 1, to: 2 }]
-    assert_eq parse('[/2]'), [{ type: :divide, value: 2 }]
-    assert_eq parse('[*3]'), [{ type: :multiply, value: 3 }]
-    assert_eq parse('[bksp]'), [{ type: :backspace }]
-    assert_eq parse('[oct]'), [{ type: :octal }]
+    assert_equal parse('[9]'), [{ type: :basic, value: 9 }]
+    assert_equal parse('[1->2]'), [{ type: :replace, from: 1, to: 2 }]
+    assert_equal parse('[/2]'), [{ type: :divide, value: 2 }]
+    assert_equal parse('[*3]'), [{ type: :multiply, value: 3 }]
+    assert_equal parse('[bksp]'), [{ type: :backspace }]
+    assert_equal parse('[oct]'), [{ type: :octal }]
   end
 
   test_case 'basic application' do
-    assert_eq apply_button(nil, { type: :basic, value: 9 }), 9
-    assert_eq apply_button(9, { type: :replace, from: 9, to: 8 }), 8
-    assert_eq apply_button(8, { type: :divide, value: 2 }), 4
-    assert_eq apply_button(4, { type: :multiply, value: 50 }), 200
-    assert_eq apply_button(200, { type: :backspace }), 20
-    assert_eq apply_button(20, { type: :octal }), 24
+    assert_equal apply_button(nil, { type: :basic, value: 9 }), 9
+    assert_equal apply_button(9, { type: :replace, from: 9, to: 8 }), 8
+    assert_equal apply_button(8, { type: :divide, value: 2 }), 4
+    assert_equal apply_button(4, { type: :multiply, value: 50 }), 200
+    assert_equal apply_button(200, { type: :backspace }), 20
+    assert_equal apply_button(20, { type: :octal }), 24
   end
 
   test_case 'apply_button max digits' do
-    assert_eq apply_button(9999, { type: :basic, value: 9 }, max_digits: 4), 9999
-    assert_eq apply_button(8192, { type: :multiply, value: 2 }, max_digits: 4), 8192
-    assert_eq apply_button(8192, { type: :octal }, max_digits: 4), 8192
+    assert_equal apply_button(9999, { type: :basic, value: 9 }, max_digits: 4), 9999
+    assert_equal apply_button(8192, { type: :multiply, value: 2 }, max_digits: 4), 8192
+    assert_equal apply_button(8192, { type: :octal }, max_digits: 4), 8192
   end
 
   examples = [
@@ -197,7 +197,7 @@ class Day5 < DaySolution
     test_case "example sequence #{i} (#{example[:input].inspect})" do
       buttons = parse(example[:input])
       screen = apply_all(buttons)
-      assert_eq (screen || 0), example[:expected]
+      assert_equal (screen || 0), example[:expected]
     end
   end
 end

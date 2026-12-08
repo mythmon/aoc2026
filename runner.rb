@@ -114,7 +114,13 @@ class DaySolution
     @test_cases << { name:, block: }
   end
 
-  def assert_eq(actual, expected)
+  def assert(condition, message = nil)
+    return if condition
+
+    raise "AssertionError: expected #{condition} to be true#{message.nil? ? '' : ": #{message}"}"
+  end
+
+  def assert_equal(expected, actual)
     return if expected == actual
 
     raise "AssertionError: expected #{expected.inspect}, got #{actual.inspect}"

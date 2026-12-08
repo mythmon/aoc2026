@@ -54,7 +54,7 @@ class Day6 < DaySolution
     seen << first_corner[:src]
 
     # arbitrarily assign its neighbors 1,0 and 0,1
-    assert_eq first_corner[:dsts].length, 2
+    assert_equal first_corner[:dsts].length, 2
     # a-frontier <- assign the corner's neighbors
     first_neighbors = first_corner[:dsts].to_a
     node_positions[first_neighbors[0]] = Vec2[0, 1]
@@ -126,7 +126,7 @@ class Day6 < DaySolution
       a3 -= vec1
 
       # check if it matches
-      assert_eq a1, e1 # because that's what the vec1 offset did
+      assert_equal a1, e1 # because that's what the vec1 offset did
       if a2 == e2 && a3 == e3
         offset = vec1
         break
